@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NF-e Radar · fluxo do código</title>
+<style>
+  :root { --bg:#0d1117; --card:#161b22; --line:#30363d; --txt:#e6edf3; --mut:#8b949e; --acc:#e8a33d; --ok:#3fb950; --cod:#0b0f14; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:14px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:28px 20px 40px; }
+  h1 { margin:0; font-size:24px; } h1 span { color:var(--acc); }
+  .sub { color:var(--mut); margin:4px 0 22px; }
+  .step { display:grid; grid-template-columns:36px minmax(0,1fr) minmax(0,1.25fr); gap:14px; position:relative; padding-bottom:18px; }
+  .step:not(:last-child)::before { content:""; position:absolute; left:17px; top:36px; bottom:0; width:2px; background:var(--line); }
+  .n { width:36px; height:36px; border-radius:50%; border:2px solid var(--acc); color:var(--acc); display:grid; place-items:center; font-weight:700; }
+  .info, pre { background:var(--card); border:1px solid var(--line); border-radius:8px; margin:0; }
+  .info { padding:12px 14px; }
+  .info h2 { margin:0 0 4px; font-size:15px; }
+  .info p { margin:6px 0 0; color:var(--mut); }
+  .fn { font:12px Consolas, monospace; color:var(--acc); text-decoration:none; }
+  .exit { display:inline-block; margin-top:8px; padding:1px 8px; border-radius:10px; border:1px solid var(--ok); color:var(--ok); font-size:12px; }
+  pre { background:var(--cod); padding:12px 14px; font:12px/1.55 Consolas, monospace; overflow-x:auto; }
+  .k { color:#ff7b72; } .s { color:#a5d6ff; } .c { color:var(--mut); }
+  @media (max-width:760px) { .step { grid-template-columns:36px minmax(0,1fr); } pre { grid-column:2; } }
+</style>
+</head>
+<body>
+<main>
+  <h1><span>NF-e Radar</span> · fluxo do código</h1>
+  <p class="sub">Uma execução de <code>executar()</code> em <code>src/main.rs</code>, do portal ao PDF do resumo. Qualquer erro vai para <code>logs\job.log</code> e a próxima execução tenta de novo.</p>
+
+  <section class="step">
+    <div class="n">1</div>
+    <div class="info">
+      <h2>Listar as notas vigentes</h2>
+      <a class="fn" href="../src/portal.rs">portal.rs · Portal::listar_vigentes → parse_vigentes</a>
+      <p>TLS nativo (o portal recusa rustls) e cookie jar (sem ele o redirect entra em loop).</p>
+    </div>
+<pre><span class="k">let</span> portal = Portal::new()?;
+<span class="k">let</span> notas = portal.listar_vigentes()?;
+<span class="k">let</span> <span class="k">Some</span>(nota) = portal::mais_recente(&amp;notas) <span class="k">else</span> {
+    bail!(<span class="s">"nenhuma nota técnica vigente encontrada"</span>);
+};</pre>
+  </section>
+
+  <section class="step">
+    <div class="n">2</div>
+    <div class="info">
+      <h2>Já foi resumida?</h2>
+      <a class="fn" href="../src/portal.rs">portal.rs · NotaTecnica::nome_base</a>
+      <p>Número + versão + data formam o nome do arquivo. O <code>.md</code> é o único estado do job.</p>
+      <span class="exit">existe e sem --forcar → pula para o passo 6</span>
+    </div>
+<pre><span class="k">let</span> arquivo_md = args.saida.join(format!(<span class="s">"{}.md"</span>, nota.nome_base()));
+<span class="c">// NT_2025.002_v.1.61_2026-12-09.md</span>
+<span class="k">if</span> arquivo_md.exists() &amp;&amp; !args.forcar {
+    log.info(&amp;format!(<span class="s">"já resumida: {}"</span>, arquivo_md.display()));
+}</pre>
+  </section>
+
+  <section class="step">
+    <div class="n">3</div>
+    <div class="info">
+      <h2>Baixar o PDF oficial</h2>
+      <a class="fn" href="../src/portal.rs">portal.rs · Portal::baixar</a>
+      <p>Confere o <code>Content-Type</code> e o cabeçalho <code>%PDF</code>, com limite de 200 MB.</p>
+    </div>
+<pre><span class="k">if</span> !tipo.contains(<span class="s">"pdf"</span>) {
+    bail!(<span class="s">"o portal devolveu '{tipo}' em vez de PDF"</span>);
+}
+<span class="k">if</span> !bytes.starts_with(<span class="s">b"%PDF"</span>) {
+    bail!(<span class="s">"o arquivo baixado não é um PDF válido"</span>);
+}</pre>
+  </section>
+
+  <section class="step">
+    <div class="n">4</div>
+    <div class="info">
+      <h2>Resumir com o Copilot CLI</h2>
+      <a class="fn" href="../src/copilot.rs">copilot.rs · Copilot::resumir</a>
+      <p>PDF anexado, prompt fixo de 12 seções e nenhuma ferramenta liberada ao modelo. Timeout em <code>processo::executar</code>.</p>
+    </div>
+<pre>.arg(<span class="s">"--attachment"</span>).arg(pdf)
+.args([<span class="s">"--model"</span>, &amp;self.modelo])
+.args([<span class="s">"--context"</span>, &amp;self.contexto])
+.args([<span class="s">"--available-tools"</span>, <span class="s">""</span>]) <span class="c">// só lê o anexo</span></pre>
+  </section>
+
+  <section class="step">
+    <div class="n">5</div>
+    <div class="info">
+      <h2>Validar e gravar o Markdown</h2>
+      <a class="fn" href="../src/main.rs">copilot.rs · validar_estrutura, main.rs · gravar_atomico</a>
+      <p>Sem as 12 seções nada é gravado. A escrita passa por <code>.tmp</code> + <code>rename</code>.</p>
+      <span class="exit">resposta inválida → ultima-resposta-invalida.md</span>
+    </div>
+<pre><span class="k">let</span> faltando: Vec&lt;String&gt; = (1..=SECOES)
+    .filter(|n| !resumo.contains(&amp;format!(<span class="s">"## {n}."</span>)))
+    .map(|n| n.to_string())
+    .collect();
+
+fs::write(&amp;temporario, conteudo)?;
+fs::rename(&amp;temporario, destino)</pre>
+  </section>
+
+  <section class="step">
+    <div class="n">6</div>
+    <div class="info">
+      <h2>Gerar o PDF do resumo</h2>
+      <a class="fn" href="../src/visualizacao.rs">visualizacao.rs · pdf_desatualizado → gerar_pdf</a>
+      <p>Markdown → HTML com <code>resumo.css</code> → Edge headless. Refeito se o <code>.md</code> for mais novo, sem chamar o modelo.</p>
+    </div>
+<pre><span class="k">if</span> visualizacao::pdf_desatualizado(&amp;arquivo_md) {
+    <span class="k">let</span> pdf = visualizacao::gerar_pdf(&amp;arquivo_md, &amp;navegador)?;
+    log.info(&amp;format!(<span class="s">"PDF do resumo salvo: {}"</span>, pdf.display()));
+}</pre>
+  </section>
+</main>
+</body>
+</html>
