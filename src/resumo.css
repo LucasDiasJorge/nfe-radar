@@ -1,0 +1,32 @@
+@page { size: A4 landscape; margin: 12mm 14mm; }
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 10pt;
+  line-height: 1.45;
+  color: #1f2328;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+h1 { font-size: 18pt; color: #8a4b00; border-bottom: 2px solid #e8a33d; padding-bottom: 4px; margin-top: 0; }
+h2 { font-size: 13pt; color: #8a4b00; border-bottom: 1px solid #f0d2a8; margin-top: 18px; break-after: avoid; }
+
+blockquote { margin: 0 0 8px; padding: 6px 12px; background: #fdf6ec; border-left: 4px solid #e8a33d; font-size: 9pt; }
+blockquote p { margin: 0; }
+hr { border: 0; border-top: 1px solid #ddd; margin: 10px 0; }
+
+table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 8.5pt; }
+thead { display: table-header-group; }
+th { background: #f6e3c6; text-align: left; }
+th, td { border: 1px solid #d9c3a3; padding: 4px 6px; vertical-align: top; }
+tr { break-inside: avoid; }
+tbody tr:nth-child(even) { background: #fcf8f2; }
+
+ul { padding-left: 20px; }
+li { margin: 2px 0; }
+ul:has(> li > input[type="checkbox"]) { list-style: none; padding-left: 4px; }
+ul ul { list-style: circle; padding-left: 40px; }
+
+code { font-family: Consolas, monospace; font-size: 9pt; background: #f3f3f3; padding: 0 3px; border-radius: 3px; }
+a { color: #0b5cad; text-decoration: none; }

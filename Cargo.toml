@@ -1,0 +1,15 @@
+[package]
+name = "nfe-nota-tecnica-resumo"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.105"
+chrono = { version = "0.4.46", default-features = false, features = ["clock", "std"] }
+clap = { version = "4.6.10", features = ["derive"] }
+encoding_rs = "0.8.44"
+native-tls = "0.2.18"
+pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
+regex = "1.13.2"
+ureq = { version = "2.12", default-features = false, features = ["cookies", "native-tls", "gzip"] }
+url = "2.5.9"
