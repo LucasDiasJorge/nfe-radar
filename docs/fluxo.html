@@ -77,9 +77,9 @@
   <section class="step">
     <div class="n">4</div>
     <div class="info">
-      <h2>Resumir com o Copilot CLI</h2>
+      <h2>Resumir com o Copilot CLI <small>(provedor copilot)</small></h2>
       <a class="fn" href="../src/copilot.rs">copilot.rs · Copilot::resumir</a>
-      <p>PDF anexado, prompt fixo de 12 seções e nenhuma ferramenta liberada ao modelo. Timeout em <code>processo::executar</code>.</p>
+      <p>PDF anexado, prompt fixo de 12 seções e nenhuma ferramenta liberada ao modelo. Timeout em <code>processo::executar</code>. Com <code>--provedor cowork</code>, o job põe o PDF e o prompt na fila do OneDrive (<code>cowork.rs · Cowork::enfileirar</code>) e importa o resumo do Cowork numa execução seguinte (<code>main.rs · importar_do_cowork</code>), passando pela mesma validação do passo 5.</p>
     </div>
 <pre>.arg(<span class="s">"--attachment"</span>).arg(pdf)
 .args([<span class="s">"--model"</span>, &amp;self.modelo])
@@ -91,7 +91,7 @@
     <div class="n">5</div>
     <div class="info">
       <h2>Validar e gravar o Markdown</h2>
-      <a class="fn" href="../src/main.rs">copilot.rs · validar_estrutura, main.rs · gravar_atomico</a>
+      <a class="fn" href="../src/resumo.rs">resumo.rs · validar_estrutura, main.rs · gravar_atomico</a>
       <p>Sem as 12 seções nada é gravado. A escrita passa por <code>.tmp</code> + <code>rename</code>.</p>
       <span class="exit">resposta inválida → ultima-resposta-invalida.md</span>
     </div>
@@ -108,13 +108,19 @@ fs::rename(&amp;temporario, destino)</pre>
     <div class="n">6</div>
     <div class="info">
       <h2>Gerar o PDF do resumo</h2>
-      <a class="fn" href="../src/visualizacao.rs">visualizacao.rs · pdf_desatualizado → gerar_pdf</a>
+      <a class="fn" href="../src/main.rs">main.rs · atualizar_pdf → visualizacao::gerar_pdf</a>
       <p>Markdown → HTML com <code>resumo.css</code> → Edge headless. Refeito se o <code>.md</code> for mais novo, sem chamar o modelo.</p>
     </div>
-<pre><span class="k">if</span> visualizacao::pdf_desatualizado(&amp;arquivo_md) {
-    <span class="k">let</span> pdf = visualizacao::gerar_pdf(&amp;arquivo_md, &amp;navegador)?;
-    log.info(&amp;format!(<span class="s">"PDF do resumo salvo: {}"</span>, pdf.display()));
-}</pre>
+<pre><span class="k">if</span> arquivo_md.exists() {
+    atualizar_pdf(args, log, &amp;arquivo_md)?;
+}
+<span class="c">// dentro de atualizar_pdf:</span>
+<span class="k">if</span> !visualizacao::pdf_desatualizado(arquivo_md) {
+    <span class="k">return</span> Ok(());
+}
+<span class="k">let</span> pdf = visualizacao::gerar_pdf(arquivo_md, &amp;navegador)?;
+log.info(&amp;format!(<span class="s">"PDF do resumo salvo: {}"</span>, pdf.display()));
+</pre>
   </section>
 </main>
 </body>
