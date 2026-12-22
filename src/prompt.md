@@ -16,7 +16,7 @@ Regras:
   - cada tabela tem no máximo 25 linhas;
   - cada célula tem no máximo 30 palavras;
   - nas seções 7 e 8, use uma linha por grupo do leiaute, com a quantidade de itens e no máximo 6 identificadores principais. A lista completa fica no PDF, pela página citada.
-- Responda apenas com o Markdown abaixo, sem texto antes ou depois, sem bloco de código em volta e sem usar ferramentas.
+- Responda apenas com o Markdown abaixo, sem texto antes ou depois e sem bloco de código em volta.
 
 Estrutura obrigatória (mantenha títulos, ordem e colunas):
 
