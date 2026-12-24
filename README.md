@@ -173,3 +173,7 @@ Cobrem o parsing da lista, a escolha da nota mais recente, o nome dos arquivos, 
 - O resumo vai até cerca de 5.000 palavras, com tabelas de no máximo 25 linhas. O detalhe item a item fica no PDF, pela página citada.
 - O parsing depende do HTML do portal; se o layout mudar, o job registra o erro no log.
 - A NT 2025.002 (98 páginas) levou cerca de 14 minutos. Cada resumo consome requisições premium do Copilot; quando a nota já foi resumida, a execução leva cerca de 1 segundo.
+
+## Licença
+
+[MIT](LICENSE).
